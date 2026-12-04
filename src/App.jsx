@@ -65,7 +65,7 @@ function Ticker({ large = false }) {
             ].map((word) => (
               <span key={word}>
                 {word}
-                <span className="ticker-star">✦</span>
+                <span className="ticker-star">?</span>
               </span>
             ))}
           </div>
@@ -77,7 +77,7 @@ function Ticker({ large = false }) {
         aria-pressed={paused}
         onClick={() => setPaused(!paused)}
       >
-        {paused ? "▶" : "Ⅱ"}
+        {paused ? "?" : "?"}
       </button>
     </div>
   );
@@ -227,7 +227,7 @@ export default function App() {
             ))}
           </nav>
           <a className="button nav-cta" href={`mailto:${email}`}>
-            Let’s talk <ArrowUpRight size={19} />
+            Let's talk <ArrowUpRight size={19} />
           </a>
         </div>
       </header>
@@ -244,7 +244,7 @@ export default function App() {
                 fetchPriority="high"
               />
               <figcaption>
-                Building intelligent things <span>✦</span>
+                Building intelligent things <span>?</span>
               </figcaption>
             </figure>
             </HeroArtwork>
@@ -292,12 +292,12 @@ export default function App() {
                 target="_blank"
                 rel="noopener noreferrer"
               >
-                View my résumé <ArrowUpRight size={18} />
+                View my r�sum� <ArrowUpRight size={18} />
               </a>
             </Reveal>
             <Reveal className="about-copy" order={1}>
               <p>
-                I’m Safvan Sidheeq, an AI Engineer focused on Machine Learning,
+                I'm Safvan Sidheeq, an AI Engineer focused on Machine Learning,
                 Generative AI, Data Analytics and scalable backend systems.
                 Building production-grade intelligent pipelines, autonomous
                 agents, and high-throughput APIs.
@@ -309,15 +309,15 @@ export default function App() {
               </p>
               <div className="education-note">
                 <span>Education</span>
-                <strong>BCA — MES Kalladi College</strong>
-                <p>University of Calicut · Kerala, India</p>
-                <p>BCA (Final Year) · Expected Graduation: 2026</p>
+                <strong>BCA - MES Kalladi College</strong>
+                <p>University of Calicut � Kerala, India</p>
+                <p>BCA (Final Year) � Expected Graduation: 2026</p>
               </div>
               <div className="about-expertise">
                 <strong>Core expertise</strong>
                 <p>
-                  Machine Learning · Generative AI · Data Science · Backend
-                  Engineering · AI Automation · Agentic Workflows · MLOps
+                  Machine Learning � Generative AI � Data Science � Backend
+                  Engineering � AI Automation � Agentic Workflows � MLOps
                 </p>
                 <p>
                   Python, FastAPI, SQL, PostgreSQL, MongoDB, Pandas, NumPy,
@@ -329,7 +329,7 @@ export default function App() {
           </div>
           <div className="stats">
             {[
-              ["4+", "Projects"],
+              [String(projects.length), "Projects"],
               ["3+", "Internships"],
               ["10+", "Tech Tools"],
               ["5", "Certifications"],
@@ -346,7 +346,7 @@ export default function App() {
           <div className="wrap">
             <Reveal className="section-heading">
               <span className="ornament" aria-hidden="true">
-                ✺
+                ?
               </span>
               <h2>What I Build</h2>
               <p>Intelligent systems. Thoughtful interfaces.</p>
@@ -388,19 +388,23 @@ export default function App() {
                     href={project.liveUrl || project.link}
                     target="_blank"
                     rel="noopener noreferrer"
-                    aria-label={`0${i + 1} — Explore ${project.title}`}
+                    aria-label={`${String(i + 1).padStart(2, "0")} - Explore ${project.title}`}
                   >
-                    <img
-                      src={project.image}
-                      alt={`${project.title} project preview`}
-                      width="1200"
-                      height="800"
-                      loading="lazy"
-                    />
+                    {project.example ? (
+                      <span className="project-example">{project.example}</span>
+                    ) : (
+                      <img
+                        src={project.image}
+                        alt={`${project.title} project preview`}
+                        width="1200"
+                        height="800"
+                        loading="lazy"
+                      />
+                    )}
                     <span className="image-arrow">
                       <ArrowUpRight size={28} />
                     </span>
-                    <span className="project-index">0{i + 1}</span>
+                    <span className="project-index">{String(i + 1).padStart(2, "0")}</span>
                   </a>
                   <div className="project-copy">
                     <p className="project-subtitle">{project.subtitle}</p>
@@ -482,7 +486,7 @@ export default function App() {
                   <span className="experience-number">0{i + 1}</span>
                   <div>
                     <p className="project-subtitle">
-                      {experience.company} · {experience.type}
+                      {experience.company} � {experience.type}
                     </p>
                     <h3>{experience.title}</h3>
                     <p className="experience-dates">{experience.dates}</p>
@@ -522,11 +526,11 @@ export default function App() {
                   <span className="certificate-number">0{i + 1}</span>
                   <span className="certificate-info">
                     <span className="cert-provider">
-                      {cert.provider} · {cert.year}
+                      {cert.provider} � {cert.year}
                     </span>
                     <strong>{cert.title}</strong>
                     <span className="cert-skills">
-                      {cert.skills.join(" · ")}
+                      {cert.skills.join(" � ")}
                     </span>
                   </span>
                   <span className="certificate-view">
@@ -543,7 +547,7 @@ export default function App() {
             <Reveal>
               <span className="script-heading">Have something in mind?</span>
               <h2>
-                Let’s build
+                Let's build
                 <br />
                 something
                 <br />
@@ -575,7 +579,7 @@ export default function App() {
               </p>
               <Socials />
               <button className="text-link" onClick={() => setResume(true)}>
-                View full résumé <Download size={18} />
+                View full r�sum� <Download size={18} />
               </button>
               <div className="contact-interests">
                 <h3>Areas of interest</h3>
@@ -586,7 +590,7 @@ export default function App() {
                 </div>
               </div>
               <p className="languages">
-                English (Professional) · Malayalam (Native) · Hindi
+                English (Professional) � Malayalam (Native) � Hindi
                 (Conversational)
               </p>
             </Reveal>
@@ -596,10 +600,10 @@ export default function App() {
       <footer className="footer">
         <Reveal className="wrap">
           <a href="#hero" className="footer-name">
-            Safvan<span>✦</span>
+            Safvan<span>?</span>
           </a>
           <div className="footer-bottom">
-            <p>© 2026 Safvan Sidheeq. All rights reserved.</p>
+            <p>c 2026 Safvan Sidheeq. All rights reserved.</p>
             <a href="#hero">
               Back to top <ArrowUp size={17} />
             </a>
@@ -622,7 +626,7 @@ export default function App() {
       )}
       {resume && (
         <Modal
-          title="Safvan Sidheeq — Résumé"
+          title="Safvan Sidheeq - R�sum�"
           onClose={closeResume}
           className="resume-modal"
         >

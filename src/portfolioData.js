@@ -1,9 +1,69 @@
 // Existing portfolio content, preserved independently of presentation.
 export const projects = [
   {
+    title: "RailCast",
+    subtitle: "Train Arrival Delay Prediction",
+    description:
+      "Estimate a train's delay at an upcoming station using historical running patterns and recent live observations. A Random Forest model combines station context with previous-stop delays, served through a FastAPI web interface.",
+    tools: ["Python", "FastAPI", "Scikit-Learn", "Pandas", "Git LFS"],
+    link: "https://github.com/safvenn/RailCast",
+    highlights: ["Station-level estimates", "Live journey context", "Sequential features"],
+    example: "When will my train arrive?",
+  },
+  {
+    title: "FacePunch Studio",
+    subtitle: "Face Recognition Attendance",
+    description:
+      "Register a face, recognize enrolled people through a local camera, and record attendance once per day. A Streamlit dashboard brings together daily check-ins, attendance history, filters, and CSV exports with local JSON and CSV storage.",
+    tools: ["Python", "OpenCV", "face_recognition", "Streamlit", "NumPy"],
+    link: "https://github.com/safvenn/face_project",
+    highlights: ["Face registration", "Daily check-ins", "CSV reports"],
+    example: "A familiar face. A daily check-in.",
+  },
+  {
+    title: "NexusRAG",
+    subtitle: "Document Question Answering",
+    description:
+      "Ask a question about an uploaded PDF or CSV and inspect the passages behind the answer. NexusRAG searches a ChromaDB index, reranks candidate passages with a cross-encoder, and sends the selected context to a Groq-hosted model.",
+    tools: ["Python", "FastAPI", "ChromaDB", "Sentence Transformers", "Groq"],
+    link: "https://github.com/safvenn/RAG-project--1",
+    highlights: ["Semantic chunking", "Two-stage retrieval", "Source citations"],
+    example: "Which passage supports this answer?",
+  },
+  {
+    title: "Expense Agent",
+    subtitle: "Conversational Expense Assistant",
+    description:
+      "Describe a purchase in chat to record it, or ask how much you spent. The agent pauses for approval before adding, editing, or deleting expenses. PostgreSQL keeps the expense records and conversation history.",
+    tools: ["Python", "FastAPI", "LangChain", "LangGraph", "PostgreSQL"],
+    link: "https://github.com/safvenn/expense-Agent",
+    highlights: ["Approval before changes", "Saved conversations", "Spending summaries"],
+    example: "Spent ?250 on lunch",
+  },
+  {
+    title: "CampusLoc",
+    subtitle: "Indoor Positioning & Floor Analytics",
+    description:
+      "Use Wi-Fi signal fingerprints to estimate a person's floor inside a building. CampusLoc combines an Android scanning app, a FastAPI backend, and floor dwell-time analytics to track signed-in devices and summarize time spent on each level.",
+    tools: ["Python", "FastAPI", "Scikit-Learn", "PostgreSQL", "Android"],
+    link: "https://github.com/safvenn/campusloc-live",
+    highlights: ["Wi-Fi fingerprints", "Floor classification", "Dwell-time analytics"],
+    example: "Which floor am I on?",
+  },
+  {
+    title: "YouTube Auto Pipeline",
+    subtitle: "AI-Assisted Content Publishing",
+    description:
+      "Manage video uploads, Gemini-generated metadata, and scheduled YouTube and Instagram publishing from a React dashboard. A FastAPI job queue tracks processing, retries failed jobs, and archives videos to Google Drive.",
+    tools: ["Python", "FastAPI", "React", "Gemini AI", "PostgreSQL", "Docker"],
+    link: "https://github.com/safvenn/posting_pipeline",
+    highlights: ["Scheduled publishing", "Job monitoring", "Drive archiving"],
+    example: "From video upload to scheduled post.",
+  },
+  {
     title: "Budget Buddy",
     subtitle: "Room Expense & Bill Splitter App",
-    tag: "★ FULL-STACK",
+    tag: "? FULL-STACK",
     tagColor: "#ECD06F",
     description:
       "Full-stack room management and expense-tracking app. Real-time balances, custom split algorithms, friend settlements, analytics dashboard, and automated debt minimization.",
@@ -17,7 +77,7 @@ export const projects = [
   {
     title: "Sales Analytics AI",
     subtitle: "Revenue Forecasting System",
-    tag: "AI · ML · FastAPI",
+    tag: "AI � ML � FastAPI",
     tagColor: "#FF9398",
     description:
       "Production-grade web app for sales dataset analysis, AI-powered business insights via Google Gemini, and Linear Regression revenue forecasting with FastAPI backend.",
@@ -31,21 +91,21 @@ export const projects = [
   {
     title: "Petrol Station Analytics",
     subtitle: "End-to-End Data Pipeline",
-    tag: "Python · Power BI",
+    tag: "Python � Power BI",
     tagColor: "#49C5B6",
     description:
-      "150K+ transactions · ₹2.15B revenue · 22M+ liters processed. Built Operations and HR Power BI dashboards from raw petrol station datasets using Python.",
+      "150K+ transactions � ?2.15B revenue � 22M+ liters processed. Built Operations and HR Power BI dashboards from raw petrol station datasets using Python.",
     tools: ["Python", "Pandas", "NumPy", "Power BI", "Seaborn"],
     link: "https://github.com/safvenn/petrol-pumb-analysis",
     liveUrl: null,
-    highlights: ["150K+ Transactions", "₹2.15B Revenue", "2 Dashboards"],
+    highlights: ["150K+ Transactions", "?2.15B Revenue", "2 Dashboards"],
     accentColor: "#49C5B6",
     image: "/project_petrol_analytics.jpg",
   },
   {
     title: "Hospital Analytics",
     subtitle: "Doctor Utilization & Cost Analysis",
-    tag: "Python · SQL",
+    tag: "Python � SQL",
     tagColor: "#ECD06F",
     description:
       "Integrated 4 relational datasets, built a multi-table data pipeline, and executed 10+ SQL queries to extract healthcare KPIs and patient cost segments.",
@@ -62,7 +122,7 @@ export const experiences = [
     title: "Data Science Intern",
     company: "Luminar Technolab (Kochi)",
     type: "Internship",
-    dates: "June 2026 – Present",
+    dates: "June 2026 - Present",
     description:
       "Gaining hands-on experience in data science, machine learning models, exploratory data analysis, and Python data pipelines.",
     skills: ["Data Science", "Machine Learning", "Python", "EDA", "SQL"],
@@ -72,7 +132,7 @@ export const experiences = [
     title: "Mobile App Developer Intern",
     company: "CODEEDEX TECHNOLOGIES",
     type: "Internship",
-    dates: "August 2025 – February 2026",
+    dates: "August 2025 - February 2026",
     description:
       "Completed a 6-month internship focused on mobile app development and Firebase. Developed customized trip planning features and cloud integration.",
     skills: ["Firebase", "Mobile Apps", "Cloud Integration"],
@@ -82,7 +142,7 @@ export const experiences = [
     title: "Full-stack Developer Intern",
     company: "ICT Academy (Cyberpark Calicut)",
     type: "Internship",
-    dates: "May 2025 – June 2025",
+    dates: "May 2025 - June 2025",
     description:
       "Worked as full-stack developer intern building web application modules and backend services at Cyberpark Calicut.",
     skills: ["Full-stack Development", "Web Applications", "Backend Services"],
@@ -134,7 +194,7 @@ export const certifications = [
     type: "certification",
   },
   {
-    title: "Deloitte — Data Analytics Job Simulation",
+    title: "Deloitte - Data Analytics Job Simulation",
     provider: "Forage",
     year: "April 2026",
     cardBg: "#ECD06F",
@@ -148,7 +208,7 @@ export const certifications = [
     type: "simulation",
   },
   {
-    title: "Tata — Data Visualization Job Simulation",
+    title: "Tata - Data Visualization Job Simulation",
     provider: "Forage",
     year: "April 2026",
     cardBg: "#FF9398",

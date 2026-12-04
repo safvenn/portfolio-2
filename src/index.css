@@ -589,6 +589,16 @@ button:focus-visible {
 .project-image:hover {
   transform: rotate(-2deg);
 }
+.project-example {
+  display: grid;
+  align-content: center;
+  aspect-ratio: 1.4;
+  padding: 12%;
+  border-radius: 20px;
+  background: var(--cream, #f4efc2);
+  color: var(--forest);
+  font: bold clamp(1.6rem, 4vw, 3.6rem)/1.1 Georgia, serif;
+}
 .project:nth-child(even) .project-image {
   background: var(--forest);
 }
