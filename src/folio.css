@@ -136,3 +136,24 @@ body:has(.folio.light){background:#f4f2ec}
 @media(max-width:550px){.folio .systems-grid{grid-template-columns:1fr}.folio #contact{margin-inline:-10px}.folio #contact h2{font-size:32px}}
 
 .studio3d{position:relative;width:100%;aspect-ratio:920/662}.studio3d>img{width:100%;height:100%;object-fit:contain}.studio3d>div{position:absolute;inset:0}.studio3d canvas{display:block;width:100%;height:100%;touch-action:pan-y}
+
+.folio h1 i{font-family:Georgia,serif;font-weight:500;color:var(--gold)}
+.folio nav{transition:transform .42s cubic-bezier(.16,1,.3,1),opacity .25s,box-shadow .25s}
+.folio nav.nav-hidden{transform:translate(-50%,-100px);opacity:0;pointer-events:none}
+.folio nav a.active{background:var(--line);color:var(--gold)}
+.folio .down{transition:opacity .3s;opacity:calc(1 - var(--hero-scroll,0)*6)}
+.folio .hero-panel{transform:translateY(calc(var(--hero-scroll,0)*-18px));transition:background .7s,border-color .7s,box-shadow .7s}
+.folio .hero-copy h1,.folio .hero-copy>small,.folio .hero-panel>div:last-child{transition:transform .78s cubic-bezier(.22,1,.36,1),opacity .72s}
+.folio .hero-copy>p,.folio .assistant{transition:opacity .72s .22s,transform .84s .22s}
+.folio[data-intro=assembly] .hero-panel,.folio[data-intro=typing] .hero-panel{background:transparent;border-color:transparent;box-shadow:none}
+.folio[data-intro=assembly] .hero-copy>p,.folio[data-intro=typing] .hero-copy>p,.folio[data-intro=assembly] .assistant,.folio[data-intro=typing] .assistant{opacity:0;transform:translateY(8px);pointer-events:none}
+.folio[data-intro=assembly] .hero-panel>div:last-child,.folio[data-intro=typing] .hero-panel>div:last-child{transform:translate(-45%,65px) scale(.85)}
+.folio[data-intro=assembly] .hero-copy h1,.folio[data-intro=typing] .hero-copy h1{transform:translate(60%,-120px)}
+.folio[data-intro=assembly] .hero-copy>small,.folio[data-intro=typing] .hero-copy>small{opacity:0}
+.folio .reveal-item{transition:opacity .8s cubic-bezier(.16,1,.3,1),transform .8s cubic-bezier(.16,1,.3,1)}
+.folio[data-motion=full] .reveal-item:not(.revealed){opacity:0;transform:translateY(28px)}
+.folio[data-motion=reduced] .reveal-item{opacity:1;transform:none}
+@media(max-width:900px){
+.folio[data-intro=assembly] .hero-panel>div:last-child,.folio[data-intro=typing] .hero-panel>div:last-child{transform:scale(.9)}
+.folio[data-intro=assembly] .hero-copy h1,.folio[data-intro=typing] .hero-copy h1{transform:none}
+}
