@@ -1,3 +1,4 @@
+import usePortfolioMotion from './usePortfolioMotion'
 import Studio from './Studio'
 import {useState,useEffect,useRef} from 'react'
 import {ArrowUp,Sun,Moon,Settings2,Volume2,VolumeX,Expand} from 'lucide-react'
@@ -71,13 +72,29 @@ export default function Folio(){
  const name='Hi, I am Safvan', [count,step]=useState(()=>location.search||location.hash?name.length:1)
  const audio=useRef()
  const [copied,copyState]=useState(false)
- const active=motion&&count<name.length
+ const [introRun,replay]=useState(0)
+ const [studioReady,markReady]=useState(false)
+ const [phase,setPhase]=useState(()=>location.hash||location.search.includes('case=')?'settled':'assembly')
+ const active=motion&&phase!=='settled'
+ usePortfolioMotion(motion)
  const idx=['0','1','2'].indexOf(new URLSearchParams(location.search).get('case'))
  useEffect(()=>{
- if(!active)return
- const timer=setTimeout(()=>step(count+1),180)
- return ()=>clearTimeout(timer)
- },[active,count])
+ if(!motion||!studioReady||phase==='settled')return
+ const started=performance.now()
+ const tick=setInterval(()=>{
+  const elapsed=performance.now()-started
+  step(Math.min(name.length,Math.max(0,Math.floor((elapsed-630)/70))))
+  if(elapsed>=2400)setPhase('settling')
+  else if(elapsed>=820)setPhase('typing')
+  if(elapsed>=3980){setPhase('settled');clearInterval(tick)}
+ },35)
+ const skip=()=>{setPhase('settled');step(name.length)}
+ const scroll=()=>{if(scrollY>24)skip()}
+ window.addEventListener('wheel',skip,{passive:true});window.addEventListener('scroll',scroll,{passive:true})
+ return()=>{clearInterval(tick);window.removeEventListener('wheel',skip);window.removeEventListener('scroll',scroll)}
+ // Phase advances inside this single timeline.
+ // eslint-disable-next-line react-hooks/exhaustive-deps
+ },[motion,studioReady,introRun])
  useEffect(()=>{
  if(!sound||!active)return
  audio.current??=new AudioContext()
@@ -88,16 +105,16 @@ export default function Folio(){
  gain.gain.exponentialRampToValueAtTime(.001,ctx.currentTime+.035)
  tone.connect(gain);gain.connect(ctx.destination);tone.start();tone.stop(ctx.currentTime+.04)
  },[sound,active,count])
- useEffect(()=>{document.documentElement.style.scrollBehavior=motion?'smooth':'auto'},[motion])
- return <div className={'folio '+(light?'light':'')}>
+ 
+ return <div id="top" data-intro={motion?phase:'settled'} data-motion={motion?'full':'reduced'} className={'folio '+(light?'light':'')}>
  <nav>{['Work','Notes','Resume','Contact'].map(s=><a key={s} href={s==='Resume'?resume:'./#'+s.toLowerCase()}>{s}</a>)}<button aria-label="Change theme" onClick={()=>theme(!light)}>{light?<Moon/>:<Sun/>}</button><button aria-label="Settings" aria-expanded={settings} onClick={()=>show(!settings)}><Settings2/></button>
- {settings&&<aside><button onClick={()=>toggle(!motion)}>Motion {motion?'on':'off'}</button><button onClick={()=>mute(!sound)}>Sound {sound?'on':'off'}</button><button onClick={()=>{toggle(true);step(0);show(false);window.scrollTo(0,0)}}>Replay intro</button></aside>}</nav>
+ {settings&&<aside><button onClick={()=>toggle(!motion)}>Motion {motion?'on':'off'}</button><button onClick={()=>mute(!sound)}>Sound {sound?'on':'off'}</button><button onClick={()=>{toggle(true);step(0);setPhase('assembly');replay(n=>n+1);show(false);window.scrollTo(0,0)}}>Replay intro</button></aside>}</nav>
  <main>{idx>=0?<section><a href={'./#project'+idx}>← Selected work</a><Project i={idx}/><h2>{notes[idx][1]}</h2><p>{notes[idx][2]}</p><h3>Implementation</h3><p>{flows[idx].join(' → ')}</p><h3>Next verification step</h3><p>{notes[idx][3]}</p></section>:<>
- <header><div className="hero-panel"><div className="hero-copy"><h1 aria-label={name}>{active?name.slice(0,count):name}<em>{active?'|':''}</em></h1><small>AI Engineer · Kerala, India</small>
+ <header><div className="hero-panel"><div className="hero-copy"><h1 aria-label={name}>{active?name.slice(0,count):<>Hi, I am <i>Safvan</i></>}<em>{active?'|':''}</em></h1><small>AI Engineer · Kerala, India</small>
  <p><a download href={resume}>Resume ↓</a>&emsp;<a href={'mailto:'+email}>{email}</a></p>
  <Assistant/></div>
- <div><Studio light={light} motion={motion} sound={sound}/>
- {active&&<div><button aria-label="Toggle sound" onClick={()=>mute(!sound)}>{sound?<Volume2/>:<VolumeX/>}</button><button onClick={()=>step(name.length)}>Skip intro →</button></div>}</div>
+ <div><Studio light={light} motion={motion} sound={sound} phase={motion?phase:'settled'} introRun={introRun} onReady={markReady}/>
+ {active&&<div><button aria-label="Toggle sound" onClick={()=>mute(!sound)}>{sound?<Volume2/>:<VolumeX/>}</button><button onClick={()=>{step(name.length);setPhase('settled')}}>Skip intro →</button></div>}</div>
  </div><a className="down" href="#work">Scroll to explore ↓</a></header>
  <section id="work"><h2>Selected work<em>.</em></h2>{work.map((p,i)=><Project key={p.title} i={i}/>)}</section>
  <section id="systems"><h2>Systems built<br/><em>to be inspected.</em></h2><p>I build AI workflows with source evidence, review steps and measurable results.</p>

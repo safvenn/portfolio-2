@@ -2,7 +2,9 @@ import {useEffect,useRef,useState} from 'react'
 import * as THREE from 'three'
 import {RoundedBoxGeometry} from 'three/addons/geometries/RoundedBoxGeometry.js'
 
-export default function Studio({light,motion,sound}){
+export default function Studio({light,motion,sound,phase="settled",introRun=0,onReady}){
+ const timeline=useRef({phase,started:performance.now(),introRun})
+ useEffect(()=>{timeline.current={phase,started:performance.now(),introRun}},[phase,introRun])
  const host=useRef(),[ready,setReady]=useState(false)
  useEffect(()=>{
   let stopped=false,frame,renderer,observer
@@ -43,15 +45,39 @@ export default function Studio({light,motion,sound}){
     box([-1.83,.785,.48],[.75,1.23,.91],silver,.1);box([-1.83,.785,.951],[.62,1.08,.018],dark)
     for(let y=0;y<16;y++)for(let x=0;x<8;x++)add(new THREE.SphereGeometry(.012,6,4),silver,[-2.08+x*.07,.3+y*.064,.97])
     const mouse=add(new THREE.SphereGeometry(1,24,16),dark,[1.05,1.705,-.4]);mouse.scale.set(.116,.063,.168)
-    box([.29,1.68,-.06],[1.42,.09,.48],silver)
+    const keyboardBase=box([.29,1.68,-.06],[1.42,.09,.48],silver)
     const rows=['ESC 1 2 3 4 5 6 7 8 9 0 DEL'.split(' '),'Q W E R T Y U I O P [ ]'.split(' '),'A S D F G H J K L ; ENTER'.split(' '),'Z X C V B N M , . SHIFT'.split(' ')]
     rows.forEach((row,r)=>row.forEach((label,i)=>{const k=box([-.35+i*.113,1.75,-.22+r*.105],[.1,.055,.09],label==='ESC'||label==='ENTER'?gold:dark,.009);k.userData.label=label;keys.push(k)}))
     keys.push(box([.29,1.75,.2],[.55,.055,.08],gold,.009))
     const floor=add(new THREE.PlaneGeometry(15,15),new THREE.ShadowMaterial({opacity:.16}),[0,.001,0]);floor.rotation.x=-Math.PI/2
     observer=new ResizeObserver(()=>{const w=root.clientWidth,h=root.clientHeight;if(!w||!h)return;renderer.setSize(w,h);const half=1.98*Math.max(1,1.28/(w/h));camera.left=-half*w/h;camera.right=half*w/h;camera.top=half;camera.bottom=-half;camera.updateProjectionMatrix();renderer.render(scene,camera)});observer.observe(root)
     if(stopped)return
-    setReady(true)
-    const render=()=>{if(stopped)return;keys.forEach(k=>{k.position.y+=(1.75-k.position.y)*.25});renderer.render(scene,camera);frame=requestAnimationFrame(render)}
+    setReady(true);onReady?.(true)
+    const origins=new Map(parts.map(p=>[p,p.position.clone()]))
+    const finalPosition=camera.position.clone()
+    const keyboardTarget=new THREE.Vector3(.29,1.7,-.06)
+    const introPosition=new THREE.Vector3(.29,4.8,2.4)
+    const ease=t=>1-Math.pow(1-Math.min(1,Math.max(0,t)),3)
+    const render=()=>{
+     if(stopped)return
+     const state=timeline.current,elapsed=performance.now()-state.started
+     const settling=state.phase==='settling'
+     const settled=state.phase==='settled'||!motion
+     const blend=settled?1:settling?ease(elapsed/1320):0
+     camera.position.copy(introPosition).lerp(finalPosition,blend)
+     camera.lookAt(keyboardTarget.clone().lerp(target,blend))
+     camera.zoom=1.7-.7*blend;camera.updateProjectionMatrix()
+     parts.forEach((part,i)=>{
+      const isKey=keys.includes(part),keyboard=isKey||part===keyboardBase
+      part.visible=keyboard||blend>0
+      const origin=origins.get(part)
+      if(!keyboard){const enter=settled?1:ease((elapsed-(i%5)*65)/1100);part.position.copy(origin);part.position.y+=(1-enter)*(i<3?1.6:.8);part.scale.setScalar(.8+.2*enter)}
+      else if(!settled&&!settling){part.position.copy(origin);if(isKey)part.position.y+=Math.max(0,1-ease((elapsed-(i%12)*30)/650))*.45;part.rotation.x=0}
+     })
+     if(state.phase==='typing'){const k=keys[Math.floor(elapsed/70)%keys.length];k.position.y=1.72}
+     else if(settled)keys.forEach(k=>{k.position.y+=(1.75-k.position.y)*.25})
+     renderer.render(scene,camera);frame=requestAnimationFrame(render)
+    }
     render()
    }catch(error){if(error.name!=='AbortError')console.warn('Studio fallback:',error.message)}
   }
@@ -60,6 +86,6 @@ export default function Studio({light,motion,sound}){
   function press(event){if(!renderer)return;const rect=root.getBoundingClientRect();pointer.set((event.clientX-rect.left)/rect.width*2-1,-(event.clientY-rect.top)/rect.height*2+1);ray.setFromCamera(pointer,camera);const hit=ray.intersectObjects(keys)[0];if(hit){hit.object.position.y=motion?1.72:1.75;if(sound){audio??=new AudioContext();const o=audio.createOscillator(),g=audio.createGain();g.gain.setValueAtTime(.025,audio.currentTime);g.gain.exponentialRampToValueAtTime(.001,audio.currentTime+.04);o.connect(g);g.connect(audio.destination);o.start();o.stop(audio.currentTime+.04)}}}
   root.addEventListener('pointerdown',press);start()
   return()=>{stopped=true;abort.abort();cancelAnimationFrame(frame);observer?.disconnect();root.removeEventListener('pointerdown',press);audio?.close();parts.forEach(p=>{p.geometry.dispose();p.material.map?.dispose();p.material.dispose()});renderer?.dispose();renderer?.domElement.remove()}
- },[light,motion,sound])
+ },[light,motion,sound,onReady])
  return <div className="studio3d" role="img" aria-label="Interactive studio workstation with seated figure, monitor and mechanical keyboard"><img style={{visibility:ready?'hidden':'visible'}} src={light?'/workstation-light.webp':'/workstation-dark.webp'} alt="Studio workstation"/><div ref={host}/></div>
 }
