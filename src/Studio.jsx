@@ -1,6 +1,7 @@
 import {useEffect,useRef,useState} from 'react'
 import * as THREE from 'three'
 import {RoundedBoxGeometry} from 'three/addons/geometries/RoundedBoxGeometry.js'
+import {buildWorkstationAccessories} from './workstationGeometry'
 import {RoomEnvironment} from 'three/addons/environments/RoomEnvironment.js'
 
 export default function Studio({light,motion,sound,phase="settled",introRun=0,onReady}){
@@ -24,9 +25,9 @@ export default function Studio({light,motion,sound,phase="settled",introRun=0,on
     renderer=new THREE.WebGLRenderer({alpha:true,antialias:true});renderer.setPixelRatio(Math.min(devicePixelRatio,1.5));renderer.shadowMap.enabled=true;renderer.shadowMap.type=THREE.PCFSoftShadowMap;renderer.outputColorSpace=THREE.SRGBColorSpace
     root.appendChild(renderer.domElement)
     const room=new RoomEnvironment(),pmrem=new THREE.PMREMGenerator(renderer)
-    environment=pmrem.fromScene(room,.08);scene.environment=environment.texture;scene.environmentIntensity=.8;room.dispose();pmrem.dispose()
-    scene.add(new THREE.HemisphereLight('#ffffff','#c5c3ba',1.5))
-    const key=new THREE.DirectionalLight('#fffdf5',2.5);key.position.set(-3.8,7,4.4);key.castShadow=true;key.shadow.mapSize.set(2048,2048);key.shadow.camera.left=-4;key.shadow.camera.right=4;key.shadow.camera.top=5;key.shadow.camera.bottom=-4;key.shadow.normalBias=.012;key.shadow.bias=-.0001;key.shadow.radius=4;scene.add(key)
+    environment=pmrem.fromScene(room,.08);scene.environment=environment.texture;scene.environmentIntensity=light?.8:.45;room.dispose();pmrem.dispose()
+    scene.add(new THREE.HemisphereLight('#ffffff','#c5c3ba',light?1.5:.65))
+    const key=new THREE.DirectionalLight('#fffdf5',light?2.5:1.5);key.position.set(-3.8,7,4.4);key.castShadow=true;key.shadow.mapSize.set(2048,2048);key.shadow.camera.left=-4;key.shadow.camera.right=4;key.shadow.camera.top=5;key.shadow.camera.bottom=-4;key.shadow.normalBias=.012;key.shadow.bias=-.0001;key.shadow.radius=4;scene.add(key)
     const buffers=await Promise.all(Array.from({length:8},async(_,i)=>{const response=await fetch('/assets/workstation-'+i+'.bin',{signal:abort.signal});if(!response.ok)throw Error('Model unavailable');return new Uint8Array(await response.arrayBuffer())}))
     const bytes=new Uint8Array(buffers.reduce((n,b)=>n+b.length,0));let cursor=0
     buffers.forEach(b=>{bytes.set(b,cursor);cursor+=b.length})
@@ -35,19 +36,20 @@ export default function Studio({light,motion,sound,phase="settled",introRun=0,on
     for(let i=0;i<3;i++){const at=16+i*16,n=v.getUint32(at,true),count=v.getUint32(at+4,true),offset=v.getUint32(at+8,true),indices=v.getUint32(at+12,true),geo=new THREE.BufferGeometry()
      geo.setAttribute('position',new THREE.BufferAttribute(new Float32Array(buffer,offset,n*3),3));geo.setAttribute('normal',new THREE.BufferAttribute(new Float32Array(buffer,offset+n*12,n*3),3));geo.setIndex(new THREE.BufferAttribute(new Uint16Array(buffer,indices,count),1));add(geo,[figure,desk,chair][i])
     }
-    const pedestal=[[0,.025],[.26,.025],[.36,.035],[.4,.062],[.402,.078],[.39,.11],[.34,.135],[.25,.16],[.16,.19],[.098,.24],[.066,.34],[.057,.52],[.064,.72],[.085,.85],[.12,.96],[.16,1.025],[.16,1.065],[0,1.07]]
-    add(new THREE.LatheGeometry(pedestal.map(([r,y])=>new THREE.Vector2(r,y)),96),chair,[.39,0,1.29])
-    box([.02,1.67,-.73],[.64,.045,.38],silver)
-    box([.02,1.88,-.83],[.14,.43,.13],silver)
-    box([.02,2.24,-.84],[1.57,1.08,.115],silver)
-    box([.02,2.24,-.773],[1.51,1.02,.035],dark)
+    const accessoryMaterials={chair,silver,stand:mat(light?'#b5b2a8':'#454a42',.68,.27),rim:dark,mouse:mat(light?'#5e6457':'#41473e',.38,.27),grille:mat(light?'#77796e':'#353a32',.58,.38)}
+    for(const {matName,geo} of buildWorkstationAccessories()){
+     if(matName==='screen'||matName==='floor')continue
+     const geometry=new THREE.BufferGeometry()
+     geometry.setAttribute('position',new THREE.BufferAttribute(geo.pos,3))
+     geometry.setAttribute('normal',new THREE.BufferAttribute(geo.nor,3))
+     geometry.setAttribute('uv',new THREE.BufferAttribute(geo.uv,2))
+     geometry.setIndex(new THREE.BufferAttribute(geo.idx,1))
+     add(geometry,accessoryMaterials[matName]||silver)
+    }
     const screen=document.createElement('canvas');screen.width=1024;screen.height=680
     const c=screen.getContext('2d');c.fillStyle=light?'#fcfbf7':'#232721';c.fillRect(0,0,1024,680);c.fillStyle=light?'#171a16':'#f2efe7';c.font='bold 34px sans-serif';c.fillText('Safvan · AI Engineer',90,90);c.font='24px sans-serif';['Hi! Ask about my work.','NexusRAG · Document intelligence','Expense Agent · Approved tool calls','RailCast · Train delay predictions'].forEach((line,i)=>c.fillText(line,90,190+i*65));c.fillStyle=light?'#435634':'#d5b26e';c.fillText('>_ What have you built?',90,570)
     const texture=new THREE.CanvasTexture(screen);texture.colorSpace=THREE.SRGBColorSpace
     add(new THREE.PlaneGeometry(1.44,.954),new THREE.MeshBasicMaterial({map:texture}),[.02,2.24,-.748])
-    box([-1.83,.785,.48],[.75,1.23,.91],silver,.1);box([-1.83,.785,.951],[.62,1.08,.018],dark)
-    for(let y=0;y<16;y++)for(let x=0;x<8;x++)add(new THREE.SphereGeometry(.012,6,4),silver,[-2.08+x*.07,.3+y*.064,.97])
-    const mouse=add(new THREE.SphereGeometry(1,24,16),dark,[1.05,1.705,-.4]);mouse.scale.set(.116,.063,.168)
     const keyboardBase=box([.29,1.68,-.06],[1.42,.09,.48],silver)
     const rows=['ESC 1 2 3 4 5 6 7 8 9 0 DEL'.split(' '),'Q W E R T Y U I O P [ ]'.split(' '),'A S D F G H J K L ; ENTER'.split(' '),'Z X C V B N M , . SHIFT'.split(' ')]
     rows.forEach((row,r)=>row.forEach((label,i)=>{const k=box([-.35+i*.113,1.75,-.22+r*.105],[.1,.055,.09],label==='ESC'||label==='ENTER'?gold:dark,.009);k.userData.label=label;keys.push(k)}))
