@@ -18,36 +18,24 @@ const notes=[
  ['Machine learning','What does a five-minute error mean?','RailCast reports a Random Forest test MAE of 5.93 minutes in its notebook. That averages absolute misses in both directions. It cannot tell a passenger how late their particular train will be.','The API loads a separately saved model. To evaluate it, replay held-out journeys in stop order and supply only the observations available at each prediction. Compare errors by route and remaining stops.']
 ]
 const resume='/resume_ats.html'
-const facts=[
- [/nexus|rag\b|retriev|hybrid|chroma|rerank|documents?/i,0],
- [/expense|tool call|agentic|postgres/i,1],
- [/rail|train delay|random forest/i,2],
- [/built|projects?|portfolio/i,work.map(p=>p.title+' — '+p.subtitle).join('. '),'#work'],
- [/skills?|stack|python|technolog/i,'I use Python and FastAPI for APIs, ChromaDB for retrieval, LangChain for agent workflows and scikit-learn for machine learning.','#work'],
- [/education|college|degree|study|studied|bca/i,'BCA (2023–2026) at MES Kalladi College, Mannarkkad, and data science training at Luminar Technolab.','#education'],
- [/certif|credential|coursera|oracle/i,'Oracle Agentic AI Foundations Associate (2026) • '+certifications.slice(0,3).map(c=>c.title).join(' • '),'#education'],
- [/approach|reliab|test|failure/i,'I look for the point where an error changes the outcome. In retrieval that means inspecting candidates before reranking. In Expense Agent it means reviewing writes before they reach the ledger.','#notes'],
- [/experience|career|goals?|focus|who|role/i,'My focus is applied AI engineering. I build document question answering systems, agents with approval steps and machine learning APIs.','#work'],
- [/contact|email/i,email,'#contact']
-]
-function answer(q){
- const hit=facts.find(([pattern])=>pattern.test(q))
- if(!hit||/salary|age\b|married|years of|revenue|users|accuracy|gpa|pricing/i.test(q))return ['I can’t verify that from the portfolio. You can ask me directly by email.','#contact']
- const [,a,url]=hit
- return url?[a,url]:[work[a].title+' — '+work[a].description+' '+work[a].tools.join(', '),work[a].link]
-}
 function Assistant(){
  const [chat,set]=useState([]),[busy,wait]=useState(false),[q,type]=useState('')
  const clock=useRef(),times=useRef([]),log=useRef()
  useEffect(()=>()=>clearTimeout(clock.current),[])
  useEffect(()=>{if(log.current)log.current.scrollTop=log.current.scrollHeight},[chat,busy])
- function ask(question){
+ async function ask(question){
   if(busy||!question.trim())return
   times.current=times.current.filter(t=>Date.now()-t<60000)
   if(times.current.length>=10){set([...chat,[question,'Please wait a minute before asking again.']]);return}
   times.current.push(Date.now())
   wait(true);type('')
-  clock.current=setTimeout(()=>{set([...chat,[question,...answer(question)]]);wait(false)},300)
+  try {
+   const response=await fetch('/api/chat',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({query:question,history:chat.slice(-2).flatMap(([q,a])=>[{role:'user',text:q},{role:'assistant',text:a}])}),signal:AbortSignal.timeout(15000)})
+   const result=await response.json()
+   const text=response.ok?(result.answer||'No supporting information was found.'):(result.error||'The assistant is temporarily unavailable.')
+   set(previous=>[...previous,[question,text,result.citations?.[0]?.route]])
+  } catch {set(previous=>[...previous,[question,'The assistant is temporarily unavailable. Please try again.']])}
+  finally {wait(false)}
  }
  return <div className="assistant">
  <div ref={log} aria-live="polite">{chat.map(([question,a,url],i)=><p key={i}><b>{question}</b><br/>{a} {url&&<a href={url}>Source ↗</a>}</p>)}{busy&&'Searching portfolio…'}</div>
